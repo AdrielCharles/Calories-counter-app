@@ -50,6 +50,7 @@ const App = () => (
             <Route path="/scan" element={<ProtectedRoute><ScanScreen /></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><SettingsScreen /></ProtectedRoute>} />
             <Route path="/settings/edit-profile" element={<ProtectedRoute><EditProfileScreen /></ProtectedRoute>} />
+            <Route path="/meal/:id" element={<ProtectedRoute><MealDetailScreen /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
