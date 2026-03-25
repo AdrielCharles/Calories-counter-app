@@ -17,6 +17,7 @@ import StatisticsScreen from "./pages/StatisticsScreen";
 import ScanScreen from "./pages/ScanScreen";
 import SettingsScreen from "./pages/SettingsScreen";
 import EditProfileScreen from "./pages/EditProfileScreen";
+import MealDetailScreen from "./pages/MealDetailScreen";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
