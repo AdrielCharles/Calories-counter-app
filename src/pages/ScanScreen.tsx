@@ -11,10 +11,12 @@ const ScanScreen = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [showPreview, setShowPreview] = useState(false);
+  const [logging, setLogging] = useState(false);
 
   const handleLogMeal = async () => {
-    if (!user) return;
-    const { error } = await supabase.from('meals').insert({
+    if (!user || logging) return;
+    setLogging(true);
+    const { data, error } = await supabase.from('meals').insert({
       user_id: user.id,
       name: 'Buddha bowl',
       meal_type: 'lunch',
@@ -22,13 +24,16 @@ const ScanScreen = () => {
       protein_g: 15,
       carbs_g: 45,
       fat_g: 12,
-      description: '300-420 cal · Low Calories',
-      ingredients: ['Quinoa', 'Chickpeas', 'Vegetables', 'Tahini'],
-    });
-    if (error) toast.error('Failed to log meal');
-    else {
+      description: 'A wholesome bowl packed with quinoa, roasted chickpeas, fresh vegetables, and creamy tahini dressing. Perfect for a nutritious lunch.',
+      ingredients: ['Quinoa', 'Chickpeas', 'Avocado', 'Cherry Tomatoes', 'Cucumber', 'Red Cabbage', 'Tahini Dressing'],
+    }).select().single();
+
+    if (error) {
+      toast.error('Failed to log meal');
+      setLogging(false);
+    } else {
       toast.success('Meal logged!');
-      navigate('/dashboard');
+      navigate(`/meal/${data.id}`);
     }
   };
 
@@ -69,7 +74,9 @@ const ScanScreen = () => {
                 <p className="font-semibold text-sm">10-15g</p>
               </div>
             </div>
-            <button onClick={handleLogMeal} className="btn-burn">Log this meal</button>
+            <button onClick={handleLogMeal} disabled={logging} className="btn-burn">
+              {logging ? 'Logging...' : 'Log this meal'}
+            </button>
           </div>
         )}
       </div>

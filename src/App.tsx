@@ -17,6 +17,7 @@ import StatisticsScreen from "./pages/StatisticsScreen";
 import ScanScreen from "./pages/ScanScreen";
 import SettingsScreen from "./pages/SettingsScreen";
 import EditProfileScreen from "./pages/EditProfileScreen";
+import MealDetailScreen from "./pages/MealDetailScreen";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -49,6 +50,7 @@ const App = () => (
             <Route path="/scan" element={<ProtectedRoute><ScanScreen /></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><SettingsScreen /></ProtectedRoute>} />
             <Route path="/settings/edit-profile" element={<ProtectedRoute><EditProfileScreen /></ProtectedRoute>} />
+            <Route path="/meal/:id" element={<ProtectedRoute><MealDetailScreen /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
