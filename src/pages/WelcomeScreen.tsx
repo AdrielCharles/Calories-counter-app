@@ -1,4 +1,6 @@
 import { useNavigate } from 'react-router-dom';
+import food1 from '@/assets/food-1.jpg';
+import food2 from '@/assets/food-2.jpg';
 import food3 from '@/assets/food-3.jpg';
 import food4 from '@/assets/food-4.jpg';
 import food5 from '@/assets/food-5.jpg';
@@ -10,7 +12,9 @@ const WelcomeScreen = () => {
   return (
     <div className="screen-container">
       <div className="flex-1 relative overflow-hidden">
-        <div className="grid grid-cols-2 grid-rows-2 w-full h-full">
+        <div className="grid grid-cols-2 grid-rows-3 w-full h-full">
+          <img src={food1} alt="Banana blueberry toast" className="w-full h-full object-cover" />
+          <img src={food2} alt="Avocado toast with eggs" className="w-full h-full object-cover" />
           <img src={food6} alt="Pancakes with berries" className="w-full h-full object-cover" />
           <img src={food5} alt="Scrambled eggs with blueberries" className="w-full h-full object-cover" />
           <img src={food4} alt="Smoothie bowl" className="w-full h-full object-cover" />
