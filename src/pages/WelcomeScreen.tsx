@@ -1,14 +1,22 @@
 import { useNavigate } from 'react-router-dom';
-import heroImage from '@/assets/healthy-food-hero.jpg';
+import food3 from '@/assets/food-3.jpg';
+import food4 from '@/assets/food-4.jpg';
+import food5 from '@/assets/food-5.jpg';
+import food6 from '@/assets/food-6.jpg';
 
 const WelcomeScreen = () => {
   const navigate = useNavigate();
 
   return (
     <div className="screen-container">
-      <div className="flex-1 relative">
-        <img src={heroImage} alt="Healthy food" className="w-full h-full object-cover" width={768} height={1024} />
-        <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-transparent to-transparent" />
+      <div className="flex-1 relative overflow-hidden">
+        <div className="grid grid-cols-2 grid-rows-2 w-full h-full">
+          <img src={food6} alt="Pancakes with berries" className="w-full h-full object-cover" />
+          <img src={food5} alt="Scrambled eggs with blueberries" className="w-full h-full object-cover" />
+          <img src={food4} alt="Smoothie bowl" className="w-full h-full object-cover" />
+          <img src={food3} alt="Water bottle" className="w-full h-full object-cover" />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-foreground/20 to-transparent" />
         <div className="absolute bottom-0 left-0 right-0 p-8 text-center">
           <h2 className="text-4xl font-bold tracking-wider text-primary-foreground mb-8">EAT HEALTHY</h2>
           <button onClick={() => navigate('/auth/signup')} className="btn-burn mb-3">
