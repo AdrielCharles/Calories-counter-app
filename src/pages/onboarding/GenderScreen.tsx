@@ -32,7 +32,7 @@ const GenderScreen = () => {
                 : 'border-border bg-card'
             }`}
           >
-            <span className={`text-6xl ${selected === g.value ? 'text-primary' : 'text-muted-foreground'}`}>{g.icon}</span>
+            <span className={`text-4xl ${selected === g.value ? 'text-primary' : 'text-muted-foreground'}`}>{g.icon}</span>
             <span className="font-semibold">{g.label}</span>
             <div className={`w-5 h-5 rounded border-2 flex items-center justify-center ${selected === g.value ? 'border-primary bg-primary' : 'border-muted-foreground'}`}>
               {selected === g.value && <span className="text-primary-foreground text-xs">✓</span>}
