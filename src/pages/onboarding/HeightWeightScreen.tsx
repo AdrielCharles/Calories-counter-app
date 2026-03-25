@@ -16,7 +16,7 @@ const HeightWeightScreen = () => {
       height_cm: parseFloat(height),
       weight_kg: parseFloat(weight),
       onboarding_completed: true,
-    } as any);
+    });
     navigate('/dashboard');
   };
 

@@ -16,7 +16,7 @@ const EditProfileScreen = () => {
   }, [profile]);
 
   const handleSave = async () => {
-    await updateProfile(form as any);
+    await updateProfile(form);
     toast.success('Profile updated!');
     navigate(-1);
   };

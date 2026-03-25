@@ -10,7 +10,7 @@ const GenderScreen = () => {
 
   const handleNext = async () => {
     if (!selected) return;
-    await updateProfile({ gender: selected } as any);
+    await updateProfile({ gender: selected as any });
     navigate('/onboarding/height-weight');
   };
 

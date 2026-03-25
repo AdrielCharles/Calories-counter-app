@@ -18,7 +18,7 @@ const DietPatternScreen = () => {
 
   const handleNext = async () => {
     if (!selected) return;
-    await updateProfile({ diet_pattern: selected } as any);
+    await updateProfile({ diet_pattern: selected as any });
     navigate('/onboarding/gender');
   };
 

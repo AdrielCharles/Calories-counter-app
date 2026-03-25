@@ -11,7 +11,7 @@ const LastEatTimeScreen = () => {
 
   const handleNext = async () => {
     const timeStr = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:00`;
-    await updateProfile({ last_eat_time: timeStr } as any);
+    await updateProfile({ last_eat_time: timeStr });
     navigate('/onboarding/diet-pattern');
   };
 

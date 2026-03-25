@@ -17,7 +17,7 @@ const EatingFrequencyScreen = () => {
 
   const handleNext = async () => {
     if (!selected) return;
-    await updateProfile({ eating_frequency: selected } as any);
+    await updateProfile({ eating_frequency: selected as any });
     navigate('/onboarding/last-eat-time');
   };
 
