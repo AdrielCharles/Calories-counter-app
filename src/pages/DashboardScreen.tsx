@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import BottomNav from '@/components/BottomNav';
-import { ArrowLeft, Droplets, Dumbbell, Timer } from 'lucide-react';
 import avocadoToast from '@/assets/avocado-toast.jpg';
 import fruitSalad from '@/assets/fruit-salad.jpg';
 
+import { ArrowLeft, Droplets, Dumbbell, Timer } from 'lucide-react';
+
 const DashboardScreen = () => {
   const { profile, user } = useAuth();
-  const [activity, setActivity] = useState<any>(null);
+  const navigate = useNavigate();
   const [meals, setMeals] = useState<any[]>([]);
 
   useEffect(() => {
