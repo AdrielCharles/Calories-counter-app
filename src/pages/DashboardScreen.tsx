@@ -11,6 +11,7 @@ import { ArrowLeft, Droplets, Dumbbell, Timer } from 'lucide-react';
 const DashboardScreen = () => {
   const { profile, user } = useAuth();
   const navigate = useNavigate();
+  const [activity, setActivity] = useState<any>(null);
   const [meals, setMeals] = useState<any[]>([]);
 
   useEffect(() => {
