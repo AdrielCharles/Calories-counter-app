@@ -1,0 +1,48 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
+import { ArrowLeft } from 'lucide-react';
+
+const GenderScreen = () => {
+  const navigate = useNavigate();
+  const { updateProfile } = useAuth();
+  const [selected, setSelected] = useState('');
+
+  const handleNext = async () => {
+    if (!selected) return;
+    await updateProfile({ gender: selected as any });
+    navigate('/onboarding/height-weight');
+  };
+
+  return (
+    <div className="screen-container p-6">
+      <button onClick={() => navigate(-1)}><ArrowLeft className="w-6 h-6" /></button>
+      <h1 className="text-xl font-semibold mt-6 mb-8">What is your Gender ?</h1>
+      <div className="flex gap-4 flex-1">
+        {[
+          { value: 'male', label: 'Male', icon: '♂' },
+          { value: 'female', label: 'Female', icon: '♀' },
+        ].map(g => (
+          <button
+            key={g.value}
+            onClick={() => setSelected(g.value)}
+            className={`flex-1 flex flex-col items-center justify-center gap-4 rounded-2xl border-2 p-8 transition-all ${
+              selected === g.value
+                ? 'border-primary bg-accent'
+                : 'border-border bg-card'
+            }`}
+          >
+            <span className={`text-6xl ${selected === g.value ? 'text-primary' : 'text-muted-foreground'}`}>{g.icon}</span>
+            <span className="font-semibold">{g.label}</span>
+            <div className={`w-5 h-5 rounded border-2 flex items-center justify-center ${selected === g.value ? 'border-primary bg-primary' : 'border-muted-foreground'}`}>
+              {selected === g.value && <span className="text-primary-foreground text-xs">✓</span>}
+            </div>
+          </button>
+        ))}
+      </div>
+      <button onClick={handleNext} className="btn-burn mt-6">Next</button>
+    </div>
+  );
+};
+
+export default GenderScreen;
