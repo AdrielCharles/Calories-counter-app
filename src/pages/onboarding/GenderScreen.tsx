@@ -15,7 +15,7 @@ const GenderScreen = () => {
   };
 
   return (
-    <div className="screen-container p-6 text-center rounded-full">
+    <div className="screen-container p-6 text-center flex flex-col items-center justify-center">
       <button onClick={() => navigate(-1)}><ArrowLeft className="w-6 h-6" /></button>
       <h1 className="text-xl font-semibold mt-6 mb-8">What is your Gender ?</h1>
       <div className="flex gap-4 pt-4">
