@@ -89,18 +89,22 @@ const DashboardScreen = () => {
             {['Breakfast', 'Lunch', 'Dinner', 'Snacks'].map(meal => {
               const mealData = meals.find(m => m.meal_type?.toLowerCase() === meal.toLowerCase());
               return (
-                <div key={meal} className="bg-card rounded-xl p-4 flex items-center gap-3">
+                <button
+                  key={meal}
+                  onClick={() => mealData && navigate(`/meal/${mealData.id}`)}
+                  className="bg-card rounded-xl p-4 flex items-center gap-3 w-full text-left"
+                >
                   <span className="text-lg">
                     {meal === 'Breakfast' ? '🍳' : meal === 'Lunch' ? '🥗' : meal === 'Dinner' ? '🍽️' : '🍎'}
                   </span>
                   <div className="flex-1">
                     <p className="font-medium text-sm">{meal}</p>
                     <p className="text-xs text-muted-foreground">
-                      {mealData ? `${mealData.calories} kcal` : 'recommended · +0Kcal'}
+                      {mealData ? `${mealData.name} · ${mealData.calories} kcal` : 'recommended · +0Kcal'}
                     </p>
                   </div>
                   <ArrowLeft className="w-4 h-4 rotate-180 text-muted-foreground" />
-                </div>
+                </button>
               );
             })}
           </div>
