@@ -108,11 +108,13 @@ const DashboardScreen = () => {
           <h3 className="font-semibold mb-3">Meal notes</h3>
           <div className="space-y-3 mb-6">
             {['Breakfast', 'Lunch', 'Dinner', 'Snacks'].map(meal => {
-              const mealData = meals.find(m => m.meal_type?.toLowerCase() === meal.toLowerCase());
+              const mealData = todayMeals.filter(m => m.meal_type?.toLowerCase() === meal.toLowerCase());
+              const mealCalories = getMealTypeCalories(meal);
+              const latestMeal = mealData[0];
               return (
                 <button
                   key={meal}
-                  onClick={() => mealData && navigate(`/meal/${mealData.id}`)}
+                  onClick={() => latestMeal && navigate(`/meal/${latestMeal.id}`)}
                   className="bg-card rounded-xl p-4 flex items-center gap-3 w-full text-left"
                 >
                   <span className="text-lg">
