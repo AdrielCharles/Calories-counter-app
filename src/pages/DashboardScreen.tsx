@@ -31,9 +31,20 @@ const DashboardScreen = () => {
       .then(({ data }) => setMeals(data || []));
   }, [user]);
 
+  // Filter today's meals by type
+  const today = new Date().toISOString().split('T')[0];
+  const todayMeals = meals.filter(m => m.logged_at?.startsWith(today));
+
   const calorieGoal = 1750;
-  const consumed = 510;
+  const consumed = todayMeals.reduce((sum, m) => sum + (Number(m.calories) || 0), 0);
   const remaining = calorieGoal - consumed;
+  const exceeded = remaining < 0;
+
+  // Per-meal-type calories
+  const getMealTypeCalories = (type: string) =>
+    todayMeals.filter(m => m.meal_type?.toLowerCase() === type.toLowerCase())
+      .reduce((sum, m) => sum + (Number(m.calories) || 0), 0);
+
   const bmi = profile?.height_cm && profile?.weight_kg
     ? (Number(profile.weight_kg) / Math.pow(Number(profile.height_cm) / 100, 2)).toFixed(1)
     : '0';
@@ -60,19 +71,19 @@ const DashboardScreen = () => {
             <div className="flex items-center gap-6">
               <div className="relative w-28 h-28">
                 <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
-                  <circle cx="50" cy="50" r="42" fill="none" stroke="hsl(var(--border))" strokeWidth="8" />
-                  <circle cx="50" cy="50" r="42" fill="none" stroke="hsl(var(--primary))" strokeWidth="8"
-                    strokeDasharray={`${(consumed / calorieGoal) * 264} 264`} strokeLinecap="round" />
+           <circle cx="50" cy="50" r="42" fill="none" stroke="hsl(var(--border))" strokeWidth="8" />
+                  <circle cx="50" cy="50" r="42" fill="none" stroke={exceeded ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'} strokeWidth="8"
+                    strokeDasharray={`${Math.min((consumed / calorieGoal) * 264, 264)} 264`} strokeLinecap="round" />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-xs text-muted-foreground">Remaining</span>
-                  <span className="text-lg font-bold">{remaining}</span>
+                  <span className="text-xs text-muted-foreground">{exceeded ? 'Exceeded' : 'Remaining'}</span>
+                  <span className={`text-lg font-bold ${exceeded ? 'text-destructive' : ''}`}>{exceeded ? `+${Math.abs(remaining)}` : remaining}</span>
                   <span className="text-[10px] text-muted-foreground">Kcal</span>
                 </div>
               </div>
               <div className="space-y-2 text-sm">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-primary" />
+                  <div className={`w-2 h-2 rounded-full ${exceeded ? 'bg-destructive' : 'bg-primary'}`} />
                   <span className="text-muted-foreground">{consumed} Kcal consumed</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -81,17 +92,29 @@ const DashboardScreen = () => {
                 </div>
               </div>
             </div>
+            {/* Progress bar */}
+            <div className="mt-3 w-full bg-secondary rounded-full h-2">
+              <div
+                className={`h-2 rounded-full transition-all ${exceeded ? 'bg-destructive' : 'bg-primary'}`}
+                style={{ width: `${Math.min((consumed / calorieGoal) * 100, 100)}%` }}
+              />
+            </div>
+            <p className={`text-xs mt-1 ${exceeded ? 'text-destructive' : 'text-muted-foreground'}`}>
+              {exceeded ? `You exceeded by ${Math.abs(remaining)} Kcal` : `${remaining} Kcal remaining`}
+            </p>
           </div>
 
           {/* Meal Notes */}
           <h3 className="font-semibold mb-3">Meal notes</h3>
           <div className="space-y-3 mb-6">
             {['Breakfast', 'Lunch', 'Dinner', 'Snacks'].map(meal => {
-              const mealData = meals.find(m => m.meal_type?.toLowerCase() === meal.toLowerCase());
+              const mealData = todayMeals.filter(m => m.meal_type?.toLowerCase() === meal.toLowerCase());
+              const mealCalories = getMealTypeCalories(meal);
+              const latestMeal = mealData[0];
               return (
                 <button
                   key={meal}
-                  onClick={() => mealData && navigate(`/meal/${mealData.id}`)}
+                  onClick={() => latestMeal && navigate(`/meal/${latestMeal.id}`)}
                   className="bg-card rounded-xl p-4 flex items-center gap-3 w-full text-left"
                 >
                   <span className="text-lg">
@@ -100,7 +123,7 @@ const DashboardScreen = () => {
                   <div className="flex-1">
                     <p className="font-medium text-sm">{meal}</p>
                     <p className="text-xs text-muted-foreground">
-                      {mealData ? `${mealData.name} · ${mealData.calories} kcal` : 'recommended · +0Kcal'}
+                      {mealData.length > 0 ? `${latestMeal.name} · ${mealCalories} kcal` : 'recommended · +0 Kcal'}
                     </p>
                   </div>
                   <ArrowLeft className="w-4 h-4 rotate-180 text-muted-foreground" />
