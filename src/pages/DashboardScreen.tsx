@@ -123,7 +123,7 @@ const DashboardScreen = () => {
                   <div className="flex-1">
                     <p className="font-medium text-sm">{meal}</p>
                     <p className="text-xs text-muted-foreground">
-                      {mealData ? `${mealData.name} · ${mealData.calories} kcal` : 'recommended · +0Kcal'}
+                      {mealData.length > 0 ? `${latestMeal.name} · ${mealCalories} kcal` : 'recommended · +0 Kcal'}
                     </p>
                   </div>
                   <ArrowLeft className="w-4 h-4 rotate-180 text-muted-foreground" />
