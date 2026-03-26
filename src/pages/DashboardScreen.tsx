@@ -31,9 +31,20 @@ const DashboardScreen = () => {
       .then(({ data }) => setMeals(data || []));
   }, [user]);
 
+  // Filter today's meals by type
+  const today = new Date().toISOString().split('T')[0];
+  const todayMeals = meals.filter(m => m.logged_at?.startsWith(today));
+
   const calorieGoal = 1750;
-  const consumed = 510;
+  const consumed = todayMeals.reduce((sum, m) => sum + (Number(m.calories) || 0), 0);
   const remaining = calorieGoal - consumed;
+  const exceeded = remaining < 0;
+
+  // Per-meal-type calories
+  const getMealTypeCalories = (type: string) =>
+    todayMeals.filter(m => m.meal_type?.toLowerCase() === type.toLowerCase())
+      .reduce((sum, m) => sum + (Number(m.calories) || 0), 0);
+
   const bmi = profile?.height_cm && profile?.weight_kg
     ? (Number(profile.weight_kg) / Math.pow(Number(profile.height_cm) / 100, 2)).toFixed(1)
     : '0';
