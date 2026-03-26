@@ -12,12 +12,16 @@ const HeightWeightScreen = () => {
 
   const handleNext = async () => {
     if (!height || !weight) { toast.error('Please fill both fields'); return; }
-    await updateProfile({
-      height_cm: parseFloat(height),
-      weight_kg: parseFloat(weight),
-      onboarding_completed: true,
-    });
-    navigate('/dashboard');
+    try {
+      await updateProfile({
+        height_cm: parseFloat(height),
+        weight_kg: parseFloat(weight),
+        onboarding_completed: true,
+      });
+      navigate('/dashboard');
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to save profile');
+    }
   };
 
   return (

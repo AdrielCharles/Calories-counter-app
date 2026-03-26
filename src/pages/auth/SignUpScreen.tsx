@@ -27,7 +27,7 @@ const SignUpScreen = () => {
         if (!agreed) { toast.error('Please agree to terms'); setLoading(false); return; }
         const { error } = await signUp(form.email, form.password, form.fullName);
         if (error) throw error;
-        toast.success('Account created! Please check your email.');
+        toast.success('Account created!');
         navigate('/onboarding/eating-frequency');
       }
     } catch (err: any) {
