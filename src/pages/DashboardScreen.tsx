@@ -71,19 +71,19 @@ const DashboardScreen = () => {
             <div className="flex items-center gap-6">
               <div className="relative w-28 h-28">
                 <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
-                  <circle cx="50" cy="50" r="42" fill="none" stroke="hsl(var(--border))" strokeWidth="8" />
-                  <circle cx="50" cy="50" r="42" fill="none" stroke="hsl(var(--primary))" strokeWidth="8"
-                    strokeDasharray={`${(consumed / calorieGoal) * 264} 264`} strokeLinecap="round" />
+           <circle cx="50" cy="50" r="42" fill="none" stroke="hsl(var(--border))" strokeWidth="8" />
+                  <circle cx="50" cy="50" r="42" fill="none" stroke={exceeded ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'} strokeWidth="8"
+                    strokeDasharray={`${Math.min((consumed / calorieGoal) * 264, 264)} 264`} strokeLinecap="round" />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-xs text-muted-foreground">Remaining</span>
-                  <span className="text-lg font-bold">{remaining}</span>
+                  <span className="text-xs text-muted-foreground">{exceeded ? 'Exceeded' : 'Remaining'}</span>
+                  <span className={`text-lg font-bold ${exceeded ? 'text-destructive' : ''}`}>{exceeded ? `+${Math.abs(remaining)}` : remaining}</span>
                   <span className="text-[10px] text-muted-foreground">Kcal</span>
                 </div>
               </div>
               <div className="space-y-2 text-sm">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-primary" />
+                  <div className={`w-2 h-2 rounded-full ${exceeded ? 'bg-destructive' : 'bg-primary'}`} />
                   <span className="text-muted-foreground">{consumed} Kcal consumed</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -92,6 +92,16 @@ const DashboardScreen = () => {
                 </div>
               </div>
             </div>
+            {/* Progress bar */}
+            <div className="mt-3 w-full bg-secondary rounded-full h-2">
+              <div
+                className={`h-2 rounded-full transition-all ${exceeded ? 'bg-destructive' : 'bg-primary'}`}
+                style={{ width: `${Math.min((consumed / calorieGoal) * 100, 100)}%` }}
+              />
+            </div>
+            <p className={`text-xs mt-1 ${exceeded ? 'text-destructive' : 'text-muted-foreground'}`}>
+              {exceeded ? `You exceeded by ${Math.abs(remaining)} Kcal` : `${remaining} Kcal remaining`}
+            </p>
           </div>
 
           {/* Meal Notes */}
