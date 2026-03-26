@@ -1,20 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import BottomNav from '@/components/BottomNav';
+import AddMealDialog from '@/components/AddMealDialog';
+import ActivityDialog from '@/components/ActivityDialog';
 import avocadoToast from '@/assets/avocado-toast.jpg';
 import fruitSalad from '@/assets/fruit-salad.jpg';
 
-import { ArrowLeft, Droplets, Dumbbell, Timer } from 'lucide-react';
+import { ArrowLeft, Droplets, Dumbbell, Timer, Plus } from 'lucide-react';
 
 const DashboardScreen = () => {
   const { profile, user } = useAuth();
   const navigate = useNavigate();
   const [activity, setActivity] = useState<any>(null);
   const [meals, setMeals] = useState<any[]>([]);
+  const [mealDialogOpen, setMealDialogOpen] = useState(false);
+  const [selectedMealType, setSelectedMealType] = useState('Breakfast');
+  const [activityDialogOpen, setActivityDialogOpen] = useState(false);
 
-  useEffect(() => {
+  const fetchData = useCallback(() => {
     if (!user) return;
     const today = new Date().toISOString().split('T')[0];
 
@@ -27,11 +32,12 @@ const DashboardScreen = () => {
         }
       });
 
-    supabase.from('meals').select('*').eq('user_id', user.id).order('logged_at', { ascending: false }).limit(10)
+    supabase.from('meals').select('*').eq('user_id', user.id).order('logged_at', { ascending: false }).limit(50)
       .then(({ data }) => setMeals(data || []));
   }, [user]);
 
-  // Filter today's meals by type
+  useEffect(() => { fetchData(); }, [fetchData]);
+
   const today = new Date().toISOString().split('T')[0];
   const todayMeals = meals.filter(m => m.logged_at?.startsWith(today));
 
@@ -40,14 +46,22 @@ const DashboardScreen = () => {
   const remaining = calorieGoal - consumed;
   const exceeded = remaining < 0;
 
-  // Per-meal-type calories
   const getMealTypeCalories = (type: string) =>
     todayMeals.filter(m => m.meal_type?.toLowerCase() === type.toLowerCase())
       .reduce((sum, m) => sum + (Number(m.calories) || 0), 0);
 
   const bmi = profile?.height_cm && profile?.weight_kg
     ? (Number(profile.weight_kg) / Math.pow(Number(profile.height_cm) / 100, 2)).toFixed(1)
-    : '0';
+    : null;
+
+  const bmiCategory = bmi
+    ? Number(bmi) < 18.5 ? 'Underweight' : Number(bmi) < 25 ? 'Normal' : Number(bmi) < 30 ? 'Overweight' : 'Obesity'
+    : 'Set height & weight in profile';
+
+  const openMealDialog = (type: string) => {
+    setSelectedMealType(type);
+    setMealDialogOpen(true);
+  };
 
   return (
     <div className="screen-container">
@@ -71,7 +85,7 @@ const DashboardScreen = () => {
             <div className="flex items-center gap-6">
               <div className="relative w-28 h-28">
                 <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
-           <circle cx="50" cy="50" r="42" fill="none" stroke="hsl(var(--border))" strokeWidth="8" />
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="hsl(var(--border))" strokeWidth="8" />
                   <circle cx="50" cy="50" r="42" fill="none" stroke={exceeded ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'} strokeWidth="8"
                     strokeDasharray={`${Math.min((consumed / calorieGoal) * 264, 264)} 264`} strokeLinecap="round" />
                 </svg>
@@ -92,16 +106,6 @@ const DashboardScreen = () => {
                 </div>
               </div>
             </div>
-            {/* Progress bar */}
-            <div className="mt-3 w-full bg-secondary rounded-full h-2">
-              <div
-                className={`h-2 rounded-full transition-all ${exceeded ? 'bg-destructive' : 'bg-primary'}`}
-                style={{ width: `${Math.min((consumed / calorieGoal) * 100, 100)}%` }}
-              />
-            </div>
-            <p className={`text-xs mt-1 ${exceeded ? 'text-destructive' : 'text-muted-foreground'}`}>
-              {exceeded ? `You exceeded by ${Math.abs(remaining)} Kcal` : `${remaining} Kcal remaining`}
-            </p>
           </div>
 
           {/* Meal Notes */}
@@ -114,7 +118,10 @@ const DashboardScreen = () => {
               return (
                 <button
                   key={meal}
-                  onClick={() => latestMeal && navigate(`/meal/${latestMeal.id}`)}
+                  onClick={() => {
+                    if (latestMeal) navigate(`/meal/${latestMeal.id}`);
+                    else openMealDialog(meal);
+                  }}
                   className="bg-card rounded-xl p-4 flex items-center gap-3 w-full text-left"
                 >
                   <span className="text-lg">
@@ -123,10 +130,14 @@ const DashboardScreen = () => {
                   <div className="flex-1">
                     <p className="font-medium text-sm">{meal}</p>
                     <p className="text-xs text-muted-foreground">
-                      {mealData.length > 0 ? `${latestMeal.name} · ${mealCalories} kcal` : 'recommended · +0 Kcal'}
+                      {mealData.length > 0 ? `${latestMeal.name} · ${mealCalories} kcal` : 'Tap to add'}
                     </p>
                   </div>
-                  <ArrowLeft className="w-4 h-4 rotate-180 text-muted-foreground" />
+                  {mealData.length > 0 ? (
+                    <ArrowLeft className="w-4 h-4 rotate-180 text-muted-foreground" />
+                  ) : (
+                    <Plus className="w-4 h-4 text-primary" />
+                  )}
                 </button>
               );
             })}
@@ -135,29 +146,29 @@ const DashboardScreen = () => {
           {/* Daily Activity */}
           <h3 className="font-semibold mb-3">Daily Activity</h3>
           <div className="grid grid-cols-3 gap-3 mb-6">
-            <div className="bg-card rounded-xl p-3 text-center">
-              <Droplets className="w-5 h-5 mx-auto text-blue-500 mb-1" />
+            <button onClick={() => setActivityDialogOpen(true)} className="bg-card rounded-xl p-3 text-center">
+              <Droplets className="w-5 h-5 mx-auto text-primary mb-1" />
               <p className="text-xs font-medium">Drink water</p>
               <p className="text-xs text-muted-foreground">{activity?.water_cups || 0}/{activity?.water_goal || 12} cups</p>
-            </div>
-            <div className="bg-card rounded-xl p-3 text-center">
+            </button>
+            <button onClick={() => setActivityDialogOpen(true)} className="bg-card rounded-xl p-3 text-center">
               <Dumbbell className="w-5 h-5 mx-auto text-primary mb-1" />
               <p className="text-xs font-medium">Workout</p>
               <p className="text-xs text-muted-foreground">{activity?.workout_exercises || 0} exercise</p>
-            </div>
-            <div className="bg-card rounded-xl p-3 text-center">
-              <Timer className="w-5 h-5 mx-auto text-green-600 mb-1" />
+            </button>
+            <button onClick={() => setActivityDialogOpen(true)} className="bg-card rounded-xl p-3 text-center">
+              <Timer className="w-5 h-5 mx-auto text-primary mb-1" />
               <p className="text-xs font-medium">Fasting Time</p>
               <p className="text-xs text-muted-foreground">{activity?.fasting_hours || 0}/{activity?.fasting_goal || 8} hours</p>
-            </div>
+            </button>
           </div>
 
           {/* BMI */}
           <div className="bg-card rounded-2xl p-5 mb-6">
-            <p className="text-sm text-muted-foreground">Current BMI = <span className="font-bold text-foreground">{bmi}</span></p>
-            <p className="text-xs text-muted-foreground mt-1">
-              {Number(bmi) < 18.5 ? 'Underweight' : Number(bmi) < 25 ? 'Normal' : Number(bmi) < 30 ? 'Overweight' : 'Obesity'}
+            <p className="text-sm text-muted-foreground">
+              Current BMI = <span className="font-bold text-foreground">{bmi || '—'}</span>
             </p>
+            <p className="text-xs text-muted-foreground mt-1">{bmiCategory}</p>
           </div>
 
           {/* Suggestions */}
@@ -174,6 +185,20 @@ const DashboardScreen = () => {
           </div>
         </div>
       </div>
+
+      <AddMealDialog
+        open={mealDialogOpen}
+        onOpenChange={setMealDialogOpen}
+        mealType={selectedMealType}
+        onMealAdded={fetchData}
+      />
+      <ActivityDialog
+        open={activityDialogOpen}
+        onOpenChange={setActivityDialogOpen}
+        activity={activity}
+        onActivityUpdated={fetchData}
+      />
+
       <BottomNav />
     </div>
   );
