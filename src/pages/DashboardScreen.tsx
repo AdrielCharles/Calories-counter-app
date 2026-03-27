@@ -5,13 +5,14 @@ import { supabase } from '@/integrations/supabase/client';
 import BottomNav from '@/components/BottomNav';
 import AddMealDialog from '@/components/AddMealDialog';
 import ActivityDialog from '@/components/ActivityDialog';
+import CalorieGoalDialog from '@/components/CalorieGoalDialog';
 import avocadoToast from '@/assets/avocado-toast.jpg';
 import fruitSalad from '@/assets/fruit-salad.jpg';
 
 import { ArrowLeft, Droplets, Dumbbell, Timer, Plus } from 'lucide-react';
 
 const DashboardScreen = () => {
-  const { profile, user } = useAuth();
+  const { profile, user, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const [activity, setActivity] = useState<any>(null);
   const [meals, setMeals] = useState<any[]>([]);
@@ -41,7 +42,8 @@ const DashboardScreen = () => {
   const today = new Date().toISOString().split('T')[0];
   const todayMeals = meals.filter(m => m.logged_at?.startsWith(today));
 
-  const calorieGoal = 1750;
+  const calorieGoal = (profile as any)?.calorie_goal || 1750;
+  const [goalDialogOpen, setGoalDialogOpen] = useState(false);
   const consumed = todayMeals.reduce((sum, m) => sum + (Number(m.calories) || 0), 0);
   const remaining = calorieGoal - consumed;
   const exceeded = remaining < 0;
@@ -102,7 +104,9 @@ const DashboardScreen = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 rounded-full bg-border" />
-                  <span className="text-muted-foreground">{calorieGoal} Kcal goal</span>
+                  <button onClick={() => setGoalDialogOpen(true)} className="text-muted-foreground underline underline-offset-2">
+                    {calorieGoal} Kcal goal ✎
+                  </button>
                 </div>
               </div>
             </div>
@@ -165,10 +169,20 @@ const DashboardScreen = () => {
 
           {/* BMI */}
           <div className="bg-card rounded-2xl p-5 mb-6">
-            <p className="text-sm text-muted-foreground">
-              Current BMI = <span className="font-bold text-foreground">{bmi || '—'}</span>
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">{bmiCategory}</p>
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-sm font-medium">Current BMI</p>
+              <span className={`text-2xl font-bold ${
+                bmi ? (Number(bmi) < 18.5 ? 'text-yellow-500' : Number(bmi) < 25 ? 'text-primary' : Number(bmi) < 30 ? 'text-orange-500' : 'text-destructive') : 'text-muted-foreground'
+              }`}>{bmi || '—'}</span>
+            </div>
+            <p className={`text-xs font-medium ${
+              bmi ? (Number(bmi) < 18.5 ? 'text-yellow-500' : Number(bmi) < 25 ? 'text-primary' : Number(bmi) < 30 ? 'text-orange-500' : 'text-destructive') : 'text-muted-foreground'
+            }`}>{bmiCategory}</p>
+            {profile?.height_cm && profile?.weight_kg && (
+              <p className="text-[10px] text-muted-foreground mt-1">
+                Based on {Number(profile.height_cm)} cm / {Number(profile.weight_kg)} kg
+              </p>
+            )}
           </div>
 
           {/* Suggestions */}
@@ -197,6 +211,12 @@ const DashboardScreen = () => {
         onOpenChange={setActivityDialogOpen}
         activity={activity}
         onActivityUpdated={fetchData}
+      />
+      <CalorieGoalDialog
+        open={goalDialogOpen}
+        onOpenChange={setGoalDialogOpen}
+        currentGoal={calorieGoal}
+        onGoalUpdated={refreshProfile}
       />
 
       <BottomNav />
