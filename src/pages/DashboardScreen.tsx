@@ -12,7 +12,7 @@ import fruitSalad from '@/assets/fruit-salad.jpg';
 import { ArrowLeft, Droplets, Dumbbell, Timer, Plus } from 'lucide-react';
 
 const DashboardScreen = () => {
-  const { profile, user } = useAuth();
+  const { profile, user, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const [activity, setActivity] = useState<any>(null);
   const [meals, setMeals] = useState<any[]>([]);
@@ -211,6 +211,12 @@ const DashboardScreen = () => {
         onOpenChange={setActivityDialogOpen}
         activity={activity}
         onActivityUpdated={fetchData}
+      />
+      <CalorieGoalDialog
+        open={goalDialogOpen}
+        onOpenChange={setGoalDialogOpen}
+        currentGoal={calorieGoal}
+        onGoalUpdated={refreshProfile}
       />
 
       <BottomNav />
