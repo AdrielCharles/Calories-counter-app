@@ -41,7 +41,8 @@ const DashboardScreen = () => {
   const today = new Date().toISOString().split('T')[0];
   const todayMeals = meals.filter(m => m.logged_at?.startsWith(today));
 
-  const calorieGoal = 1750;
+  const calorieGoal = (profile as any)?.calorie_goal || 1750;
+  const [goalDialogOpen, setGoalDialogOpen] = useState(false);
   const consumed = todayMeals.reduce((sum, m) => sum + (Number(m.calories) || 0), 0);
   const remaining = calorieGoal - consumed;
   const exceeded = remaining < 0;
