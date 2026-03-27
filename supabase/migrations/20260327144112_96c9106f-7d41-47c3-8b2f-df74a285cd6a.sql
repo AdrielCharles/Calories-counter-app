@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ADD COLUMN calorie_goal integer DEFAULT 1750;

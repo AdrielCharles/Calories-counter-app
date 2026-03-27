@@ -113,6 +113,7 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          calorie_goal: number | null
           created_at: string
           diet_pattern: Database["public"]["Enums"]["diet_pattern"] | null
           eating_frequency:
@@ -131,6 +132,7 @@ export type Database = {
         }
         Insert: {
           avatar_url?: string | null
+          calorie_goal?: number | null
           created_at?: string
           diet_pattern?: Database["public"]["Enums"]["diet_pattern"] | null
           eating_frequency?:
@@ -149,6 +151,7 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          calorie_goal?: number | null
           created_at?: string
           diet_pattern?: Database["public"]["Enums"]["diet_pattern"] | null
           eating_frequency?:
